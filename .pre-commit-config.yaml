@@ -1,6 +1,6 @@
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.6.0
+    rev: v6.0.0
     hooks:
       - id: check-yaml
       - id: check-json
@@ -11,25 +11,25 @@ repos:
       - id: trailing-whitespace
 
   - repo: https://github.com/asottile/pyupgrade
-    rev: v3.15.0
+    rev: v3.21.2
     hooks:
       - id: pyupgrade
         args: [ "--py311-plus" ]
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.4.4
+    rev: v0.15.14
     hooks:
       - id: ruff
         args: ["--fix", "--exit-non-zero-on-fix"]
       - id: ruff-format
 
   - repo: https://github.com/psf/black
-    rev: 24.4.2
+    rev: 26.5.1
     hooks:
       - id: black
 
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v1.10.0
+    rev: v2.1.0
     hooks:
       - id: mypy
         args:
@@ -37,7 +37,7 @@ repos:
           - "--ignore-missing-imports"
 
   - repo: https://github.com/PyCQA/pylint
-    rev: v3.2.0
+    rev: v4.0.5
     hooks:
       - id: pylint
         args:
@@ -51,7 +51,7 @@ repos:
           - "--max-attributes=10"
 
   - repo: https://github.com/rubik/xenon
-    rev: v0.9.1
+    rev: v0.9.3
     hooks:
       - id: xenon
         args:
@@ -60,7 +60,7 @@ repos:
           - "--max-average=B"
 
   - repo: https://github.com/PyCQA/bandit
-    rev: 1.7.8
+    rev: 1.9.4
     hooks:
       - id: bandit
         args: ["-ll", "-ii"]
@@ -77,7 +77,7 @@ repos:
       - id: safety
 
   - repo: https://github.com/pypa/pip-audit
-    rev: v2.7.0
+    rev: v2.10.0
     hooks:
       - id: pip-audit
 

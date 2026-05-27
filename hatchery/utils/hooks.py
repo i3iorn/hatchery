@@ -102,7 +102,7 @@ def check_for_new_versions(filters: list[str] | None = None) -> None:
     log.info("Run 'hatchery update-hooks' to update them.")
 
 
-def update_hooks(filters: list[str] | None = None) -> None:
+def update_hooks(filters: list[str] | None = None):
     filters = [f.lower() for f in (filters or [])]
 
     if not PRECOMMIT_CONFIG.exists():
@@ -115,13 +115,10 @@ def update_hooks(filters: list[str] | None = None) -> None:
     # If no filters → update everything
     if not filters:
         log.info("Updating all pre-commit hooks...")
-        if _run_autoupdate_command(["pre-commit", "autoupdate"]):
-            log.success("All hooks updated.")
-        else:
-            log.error("Failed to update hooks.")
+        subprocess.run(["pre-commit", "autoupdate"], check=True)
+        log.success("All hooks updated.")
         return
 
-    # Selective update
     updated_any = False
 
     for entry in repos:
@@ -134,7 +131,6 @@ def update_hooks(filters: list[str] | None = None) -> None:
         repo_name = repo_url.rstrip("/").split("/")[-1].lower()
         hook_ids = [h["id"].lower() for h in hooks]
 
-        # Check if any filter matches repo name or hook id
         if not any(
             f in repo_name or any(f in h for h in hook_ids)
             for f in filters
@@ -142,12 +138,11 @@ def update_hooks(filters: list[str] | None = None) -> None:
             continue
 
         log.info(f"Updating hooks for repo: {repo_url}")
-        if _run_autoupdate_command(["pre-commit", "autoupdate", "--repo", repo_url]):
-            updated_any = True
-        else:
-            log.warn(f"Skipped repo after failed update: {repo_url}")
+        subprocess.run(["pre-commit", "autoupdate", "--repo", repo_url], check=True)
+        updated_any = True
 
     if updated_any:
         log.success("Selected hooks updated.")
     else:
         log.warn("No matching hooks found for the given filters.")
+
