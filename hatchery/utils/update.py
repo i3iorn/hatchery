@@ -8,6 +8,26 @@ from .logging import log
 PRECOMMIT_CONFIG = Path(__file__).parent.parent.parent / ".pre-commit-config.yaml"
 
 
+def _run_autoupdate_command(command: list[str]) -> bool:
+    """Run a pre-commit autoupdate command with one safe retry path."""
+    result = subprocess.run(command, check=False, capture_output=True, text=True)
+    if result.returncode == 0:
+        return True
+
+    stderr = result.stderr or ""
+    if "InvalidManifestError" in stderr and ".pre-commit-hooks.yaml is not a file" in stderr:
+        log.warn("pre-commit cache contains an invalid manifest; running 'pre-commit clean' and retrying once.")
+        subprocess.run(["pre-commit", "clean"], check=False, capture_output=True, text=True)
+        retry = subprocess.run(command, check=False, capture_output=True, text=True)
+        if retry.returncode == 0:
+            return True
+        stderr = retry.stderr or stderr
+
+    message = stderr.strip() or (result.stdout or "").strip() or "Unknown pre-commit error."
+    log.error(f"Autoupdate failed: {message}")
+    return False
+
+
 def _get_latest_tag(repo_url: str) -> str | None:
     """
     Supports GitHub repos of the form:
@@ -33,7 +53,7 @@ def _get_latest_tag(repo_url: str) -> str | None:
         return None
 
 
-def check_for_new_versions(filters: list[str] | None = None):
+def check_for_new_versions(filters: list[str] | None = None) -> None:
     if not PRECOMMIT_CONFIG.exists():
         log.warn("No .pre-commit-config.yaml found.")
         return
@@ -82,7 +102,7 @@ def check_for_new_versions(filters: list[str] | None = None):
     log.info("Run 'hatchery update-hooks' to update them.")
 
 
-def update_hooks(filters: list[str] | None = None):
+def update_hooks(filters: list[str] | None = None) -> None:
     filters = [f.lower() for f in (filters or [])]
 
     if not PRECOMMIT_CONFIG.exists():
@@ -95,8 +115,10 @@ def update_hooks(filters: list[str] | None = None):
     # If no filters → update everything
     if not filters:
         log.info("Updating all pre-commit hooks...")
-        subprocess.run(["pre-commit", "autoupdate"], check=True)
-        log.success("All hooks updated.")
+        if _run_autoupdate_command(["pre-commit", "autoupdate"]):
+            log.success("All hooks updated.")
+        else:
+            log.error("Failed to update hooks.")
         return
 
     # Selective update
@@ -120,8 +142,10 @@ def update_hooks(filters: list[str] | None = None):
             continue
 
         log.info(f"Updating hooks for repo: {repo_url}")
-        subprocess.run(["pre-commit", "autoupdate", "--repo", repo_url], check=True)
-        updated_any = True
+        if _run_autoupdate_command(["pre-commit", "autoupdate", "--repo", repo_url]):
+            updated_any = True
+        else:
+            log.warn(f"Skipped repo after failed update: {repo_url}")
 
     if updated_any:
         log.success("Selected hooks updated.")
