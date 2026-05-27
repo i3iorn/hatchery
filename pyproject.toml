@@ -1,0 +1,97 @@
+[build-system]
+requires = ["setuptools>=65", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hatchery"
+dynamic = ["version"]
+description = "Zero‑friction Python project bootstrapper with strict linting, security, CI, and architecture enforcement."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+    { name = "Björn Schrammel" }
+]
+
+dependencies = [
+    "typer>=0.12",
+    "jinja2>=3.1",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    # Linting & formatting
+    "ruff>=0.4",
+    "black>=24.4",
+
+    # Type checking
+    "mypy>=1.10",
+
+    # Security
+    "bandit>=1.7",
+    "safety>=3.2",
+    "pip-audit>=2.7",
+    "detect-secrets>=1.5",
+
+    # Complexity & architecture
+    "pylint>=3.2",
+    "radon>=6.0",
+    "xenon>=0.9",
+
+    # Testing & coverage
+    "pytest>=8.0",
+    "coverage>=7.4",
+
+    # Pre-commit
+    "pre-commit>=3.7",
+]
+
+[project.scripts]
+hatchery = "hatchery.cli:app"
+
+[tool.setuptools_scm]
+write_to = "hatchery/__version__.py"
+
+[tool.setuptools.dynamic]
+version = { attr = "hatchery.__version__.__version__" }
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+select = ["ALL"]
+ignore = [
+    "D203", "D213", # docstring style conflicts
+]
+fix = true
+
+[tool.black]
+line-length = 88
+target-version = ["py311"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_configs = true
+ignore_missing_imports = true
+
+[tool.coverage.run]
+branch = true
+source = ["hatchery"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+
+[tool.pylint.main]
+max-line-length = 88
+disable = [
+    "C0114", "C0115", "C0116", # docstring warnings
+]
+max-args = 5
+max-branches = 12
+max-locals = 15
+max-returns = 6
+max-statements = 50
+max-module-lines = 800
+max-attributes = 10

@@ -1,0 +1,108 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-ast
+      - id: check-merge-conflict
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+
+  - repo: https://github.com/asottile/pyupgrade
+    rev: v3.15.0
+    hooks:
+      - id: pyupgrade
+        args: [ "--py311-plus" ]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.4.4
+    hooks:
+      - id: ruff
+        args: ["--fix", "--exit-non-zero-on-fix"]
+      - id: ruff-format
+
+  - repo: https://github.com/psf/black
+    rev: 24.4.2
+    hooks:
+      - id: black
+
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.10.0
+    hooks:
+      - id: mypy
+        args:
+          - "--strict"
+          - "--ignore-missing-imports"
+
+  - repo: https://github.com/PyCQA/pylint
+    rev: v3.2.0
+    hooks:
+      - id: pylint
+        args:
+          - "--max-line-length=88"
+          - "--max-args=5"
+          - "--max-branches=12"
+          - "--max-locals=15"
+          - "--max-returns=6"
+          - "--max-statements=50"
+          - "--max-module-lines=800"
+          - "--max-attributes=10"
+
+  - repo: https://github.com/rubik/xenon
+    rev: v0.9.1
+    hooks:
+      - id: xenon
+        args:
+          - "--max-absolute=B"
+          - "--max-modules=B"
+          - "--max-average=B"
+
+  - repo: https://github.com/PyCQA/bandit
+    rev: 1.7.8
+    hooks:
+      - id: bandit
+        args: ["-ll", "-ii"]
+
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        args: ["--baseline", ".secrets.baseline"]
+
+  - repo: https://github.com/pyupio/safety
+    rev: 3.2.0
+    hooks:
+      - id: safety
+
+  - repo: https://github.com/pypa/pip-audit
+    rev: v2.7.0
+    hooks:
+      - id: pip-audit
+
+  - repo: local
+    hooks:
+      - id: enforce-structure
+        name: Enforce project structure
+        entry: .hooks/enforce_structure.py
+        language: python
+        types: [python]
+
+      - id: enforce-architecture
+        name: Enforce clean architecture boundaries
+        entry: .hooks/enforce_architecture.py
+        language: python
+        types: [python]
+
+      - id: enforce-tests-and-coverage
+        name: Enforce tests, coverage, and TODO removal
+        entry: .hooks/enforce_tests_and_coverage.py
+        language: python
+        pass_filenames: false
+
+      - id: bump-version
+        name: Auto bump patch version
+        entry: .hooks/bump_version.py
+        language: python
+        pass_filenames: false
