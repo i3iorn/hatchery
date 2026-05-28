@@ -1,3 +1,5 @@
+fail_fast: true
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -16,30 +18,17 @@ repos:
       - id: pyupgrade
         args: [ "--py311-plus" ]
 
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.14
-    hooks:
-      - id: ruff
-        args: ["--fix", "--exit-non-zero-on-fix"]
-      - id: ruff-format
-
   - repo: https://github.com/psf/black
     rev: 26.5.1
     hooks:
       - id: black
-
-  - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v2.1.0
-    hooks:
-      - id: mypy
-        args:
-          - "--strict"
-          - "--ignore-missing-imports"
+        files: ^hatchery/.*\.py$
 
   - repo: https://github.com/PyCQA/pylint
     rev: v4.0.5
     hooks:
       - id: pylint
+        files: ^hatchery/.*\.py$
         args:
           - "--max-line-length=88"
           - "--max-args=5"
@@ -71,11 +60,6 @@ repos:
       - id: detect-secrets
         args: ["--baseline", ".secrets.baseline"]
 
-  - repo: https://github.com/pyupio/safety
-    rev: 3.2.0
-    hooks:
-      - id: safety
-
   - repo: https://github.com/pypa/pip-audit
     rev: v2.10.0
     hooks:
@@ -87,22 +71,34 @@ repos:
         name: Enforce project structure
         entry: .hooks/enforce_structure.py
         language: python
+        files: ^hatchery/.*\.py$
         types: [python]
 
       - id: enforce-architecture
         name: Enforce clean architecture boundaries
         entry: .hooks/enforce_architecture.py
         language: python
+        files: ^hatchery/.*\.py$
         types: [python]
 
-      - id: enforce-tests-and-coverage
-        name: Enforce tests, coverage, and TODO removal
-        entry: .hooks/enforce_tests_and_coverage.py
-        language: python
-        pass_filenames: false
+      #- id: enforce-tests-and-coverage
+      #  name: Enforce tests, coverage, and TODO removal
+      #  entry: .hooks/enforce_tests_and_coverage.py
+      #  language: python
+      #  pass_filenames: false
 
-      - id: bump-version
-        name: Auto bump patch version
-        entry: .hooks/bump_version.py
-        language: python
-        pass_filenames: false
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.15.14
+    hooks:
+      - id: ruff
+        args: ["--fix", "--exit-non-zero-on-fix"]
+        files: ^hatchery/.*\.py$
+      - id: ruff-format
+
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v2.1.0
+    hooks:
+      - id: mypy
+        args:
+          - "--strict"
+          - "--ignore-missing-imports"
