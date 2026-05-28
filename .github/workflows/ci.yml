@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: ["master"]
+    branches: ["main"]
   pull_request:
-    branches: ["master"]
+    branches: ["main"]
 
 permissions:
   contents: read
@@ -28,15 +28,19 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install dependencies (secure)
+      - name: Install project + dev dependencies (from pyproject.toml)
         run: |
           python -m pip install --upgrade pip
-          pip install --require-hashes -r requirements.txt || pip install -r requirements.txt
-          pip install --require-hashes -r requirements-dev.txt || pip install -r requirements-dev.txt
+          pip install --upgrade build
+
+          # Install the project
+          pip install .
+
+          # Install development dependencies
+          pip install ".[dev]"
 
       - name: Run pre-commit hooks
         run: |
-          pip install pre-commit
           pre-commit run --all-files --show-diff-on-failure
 
       - name: Run mypy (strict typing)
