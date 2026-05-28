@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
+
 import ast
+import re
 import sys
 from pathlib import Path
 
@@ -19,6 +21,20 @@ EXCLUDED_PATH_PARTS = {
     "hatchery.egg-info",
 }
 
+OVERRIDE_PATTERN = re.compile(
+    r"#\s*hatchery:\s*structure\.(?P<key>[a-zA-Z_]+)\s*=\s*(?P<value>\d+)"
+)
+
+
+def parse_overrides(text: str) -> dict[str, int]:
+    """Return a mapping of structure override keys to integer values."""
+    overrides: dict[str, int] = {}
+    for match in OVERRIDE_PATTERN.finditer(text):
+        key = match.group("key")
+        value = int(match.group("value"))
+        overrides[key] = value
+    return overrides
+
 
 def is_excluded_path(path: Path) -> bool:
     """Return True when the file path belongs to tooling or virtualenv directories."""
@@ -33,7 +49,7 @@ def count_classes_and_functions(tree: ast.AST) -> tuple[int, int]:
 
 
 def check_module(path: Path) -> list[str]:
-    """Return a list of structure violation messages for a Python module file."""
+    """Return a list of structure violation messages for a Python module."""
     errors = []
     try:
         text = path.read_text(encoding="utf-8")
@@ -41,9 +57,15 @@ def check_module(path: Path) -> list[str]:
         errors.append(f"{path}: failed to read file ({exc})")
         return errors
 
+    overrides = parse_overrides(text)
+
+    max_classes = overrides.get("allow_classes", MAX_CLASSES)
+    max_functions = overrides.get("allow_functions", MAX_FUNCTIONS)
+    max_lines = overrides.get("allow_lines", MAX_MODULE_LINES)
+
     lines = text.count("\n") + 1
-    if lines > MAX_MODULE_LINES:
-        errors.append(f"{path}: exceeds max module size ({lines} > {MAX_MODULE_LINES})")
+    if lines > max_lines:
+        errors.append(f"{path}: exceeds max module size ({lines} > {max_lines})")
 
     try:
         tree = ast.parse(text)
@@ -52,11 +74,11 @@ def check_module(path: Path) -> list[str]:
 
     classes, functions = count_classes_and_functions(tree)
 
-    if classes > MAX_CLASSES:
-        errors.append(f"{path}: too many classes ({classes} > {MAX_CLASSES})")
+    if classes > max_classes:
+        errors.append(f"{path}: too many classes ({classes} > {max_classes})")
 
-    if functions > MAX_FUNCTIONS:
-        errors.append(f"{path}: too many functions ({functions} > {MAX_FUNCTIONS})")
+    if functions > max_functions:
+        errors.append(f"{path}: too many functions ({functions} > {max_functions})")
 
     return errors
 
