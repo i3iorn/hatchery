@@ -29,6 +29,8 @@ repos:
     hooks:
       - id: pylint
         files: ^hatchery/.*\.py$
+        additional_dependencies:
+          - typer>=0.26
         args:
           - "--max-line-length=88"
           - "--max-args=5"
