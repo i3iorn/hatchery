@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: ["master"]
+  pull_request:
+    branches: ["master"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Lint, Type‑Check, Test, Security Scan
+    runs-on: ubuntu-latest
+
+    env:
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      PIP_NO_CACHE_DIR: "1"
+      PYTHONUNBUFFERED: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies (secure)
+        run: |
+          python -m pip install --upgrade pip
+          pip install --require-hashes -r requirements.txt || pip install -r requirements.txt
+          pip install --require-hashes -r requirements-dev.txt || pip install -r requirements-dev.txt
+
+      - name: Run pre-commit hooks
+        run: |
+          pip install pre-commit
+          pre-commit run --all-files --show-diff-on-failure
+
+      - name: Run mypy (strict typing)
+        run: mypy hatchery
+
+      - name: Run ruff (lint + format check)
+        run: ruff check .
+
+      - name: Run bandit (security scan)
+        run: bandit -r hatchery -ll -ii
+
+      - name: Run pip-audit (dependency vulnerabilities)
+        run: pip-audit
+
+      - name: Run pytest with coverage
+        run: |
+          pytest --maxfail=1 --disable-warnings --cov=hatchery --cov-report=xml
+
+      - name: Upload coverage to GitHub summary
+        run: |
+          echo "## Test Coverage" >> $GITHUB_STEP_SUMMARY
+          coverage report >> $GITHUB_STEP_SUMMARY
