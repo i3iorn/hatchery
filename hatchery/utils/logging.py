@@ -1,23 +1,88 @@
-import sys
+"""Secure, structured logging utilities for Hatchery."""
 
-class Logger:
-    BLUE = "\033[94m"
-    GREEN = "\033[92m"
-    YELLOW = "\033[93m"
-    RED = "\033[91m"
-    RESET = "\033[0m"
+from __future__ import annotations
 
-    def info(self, message: str):
-        print(f"{self.BLUE}INFO:{self.RESET} {message}")
+import logging
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
 
-    def success(self, message: str):
-        print(f"{self.GREEN}SUCCESS:{self.RESET} {message}")
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
-    def warn(self, message: str):
-        print(f"{self.YELLOW}WARNING:{self.RESET} {message}")
-
-    def error(self, message: str):
-        print(f"{self.RED}ERROR:{self.RESET} {message}", file=sys.stderr)
+_LOGGER_NAME = "hatchery"
 
 
-log = Logger()
+@dataclass(frozen=True)
+class HatcheryLogger:
+    """Thin wrapper that exposes the logging API expected by the project."""
+
+    name: str = _LOGGER_NAME
+
+    def info(self, message: str, extra: Mapping[str, Any] | None = None) -> None:
+        """Log an informational message."""
+        get_logger(self.name).info(message, extra=extra)
+
+    def success(self, message: str, extra: Mapping[str, Any] | None = None) -> None:
+        """Log a success message at INFO level."""
+        get_logger(self.name).info(message, extra=extra)
+
+    def warn(self, message: str, extra: Mapping[str, Any] | None = None) -> None:
+        """Log a warning message."""
+        get_logger(self.name).warning(message, extra=extra)
+
+    def error(self, message: str, extra: Mapping[str, Any] | None = None) -> None:
+        """Log an error message."""
+        get_logger(self.name).error(message, extra=extra)
+
+    def debug(self, message: str, extra: Mapping[str, Any] | None = None) -> None:
+        """Log a debug message."""
+        get_logger(self.name).debug(message, extra=extra)
+
+
+def get_logger(name: str | None = None) -> logging.Logger:
+    """Return a configured logger instance.
+
+    Args:
+        name: Optional logger name. Defaults to the Hatchery root logger.
+
+    Returns:
+        A configured Logger instance.
+
+    """
+    logger_name = name or _LOGGER_NAME
+    logger = logging.getLogger(logger_name)
+
+    if not logger.handlers:
+        logger.setLevel(logging.INFO)
+        handler = logging.StreamHandler()
+        formatter = logging.Formatter(
+            "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
+        )
+        handler.setFormatter(formatter)
+        logger.addHandler(handler)
+        logger.propagate = False
+
+    return logger
+
+
+def log_info(message: str, extra: Mapping[str, Any] | None = None) -> None:
+    """Log an informational message."""
+    get_logger().info(message, extra=extra)
+
+
+def log_warning(message: str, extra: Mapping[str, Any] | None = None) -> None:
+    """Log a warning message."""
+    get_logger().warning(message, extra=extra)
+
+
+def log_error(message: str, extra: Mapping[str, Any] | None = None) -> None:
+    """Log an error message."""
+    get_logger().error(message, extra=extra)
+
+
+def log_debug(message: str, extra: Mapping[str, Any] | None = None) -> None:
+    """Log a debug message."""
+    get_logger().debug(message, extra=extra)
+
+
+log = HatcheryLogger()
