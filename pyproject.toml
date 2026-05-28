@@ -19,6 +19,7 @@ dependencies = [
     "pyyaml>=6.0",
     "pytest>=9.0.3",
     "packaging>=26.2",
+    "requests>=2.34",
 ]
 
 [project.optional-dependencies]

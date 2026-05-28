@@ -34,6 +34,7 @@ repos:
           - jinja2>=3.1
           - pyyaml>=6.0
           - packaging>=26.2,
+          - requests>=2.34
         args:
           - "--max-line-length=88"
           - "--max-args=5"
