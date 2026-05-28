@@ -14,9 +14,10 @@ authors = [
 ]
 
 dependencies = [
-    "typer>=0.12",
+    "typer>=0.26",
     "jinja2>=3.1",
     "pyyaml>=6.0",
+    "pytest>=9.0.3",
 ]
 
 [project.optional-dependencies]
@@ -59,11 +60,14 @@ version = { attr = "hatchery.__version__.__version__" }
 [tool.ruff]
 line-length = 88
 target-version = "py311"
-select = ["ALL"]
-ignore = [
+fix = true
+
+[tool.ruff.lint]
+lint.select = ["ALL"]
+lint.ignore = [
+    "COM812", # line break before binary operator (handled by Black)
     "D203", "D213", # docstring style conflicts
 ]
-fix = true
 
 [tool.black]
 line-length = 88
