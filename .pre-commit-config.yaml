@@ -82,7 +82,7 @@ repos:
         types: [python]
 
       #- id: enforce-tests-and-coverage
-      #  name: Enforce tests, coverage, and TODO removal
+      #  name: Enforce tests, coverage, and to do removal
       #  entry: .hooks/enforce_tests_and_coverage.py
       #  language: python
       #  pass_filenames: false
